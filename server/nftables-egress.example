@@ -1,0 +1,49 @@
+# nftables egress guard for the mTLS SNI tunnel (EXAMPLE - adapt first).
+#
+# Why: stock Nginx stage 2 dials whatever $ssl_preread_server_name
+# resolves to. The map in server/nginx-mtls.conf rejects local *names*, but a
+# public name can still resolve to a private/loopback/link-local/
+# metadata address (DNS rebinding), turning the tunnel into an SSRF
+# hop into your LAN or cloud metadata service. Nginx cannot validate
+# the resolved IP before connecting, so block it at egress.
+#
+# Scope: only the Nginx worker uid, only TCP/443, loopback exempt (the
+# stage1->stage2 and stage1->cover hops are loopback). Replace 33 with
+# your worker uid (`ps -o uid= -C nginx`, www-data is often 33, the
+# nginx user is often 101/999). Test with `nft -c -f` before loading,
+# and keep an existing SSH session open while applying.
+#
+# Load as its own table so it can be removed cleanly:
+#   nft -f server/nftables-egress.example
+#   nft delete table inet mtls_egress
+
+table inet mtls_egress {
+    chain output {
+        type filter hook output priority 0; policy accept;
+
+        oifname "lo" accept
+
+        meta skuid 33 tcp dport 443 ip daddr {
+            0.0.0.0/8,
+            10.0.0.0/8,
+            100.64.0.0/10,
+            127.0.0.0/8,
+            169.254.0.0/16,
+            172.16.0.0/12,
+            192.0.0.0/24,
+            192.168.0.0/16,
+            198.18.0.0/15,
+            224.0.0.0/4,
+            240.0.0.0/4
+        } drop
+
+        meta skuid 33 tcp dport 443 ip6 daddr {
+            ::1/128,
+            64:ff9b::/96,
+            100::/64,
+            fc00::/7,
+            fe80::/10,
+            ff00::/8
+        } drop
+    }
+}

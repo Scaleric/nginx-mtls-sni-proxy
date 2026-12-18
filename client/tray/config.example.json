@@ -1,0 +1,11 @@
+{
+  "server": "cover.example.com:443",
+  "cert": "laptop.crt",
+  "key": "laptop.key",
+  "listen": "127.0.0.1:1080",
+  "pool": 4,
+  "pool_idle_timeout": 120,
+  "ca_file": "",
+  "sni": "",
+  "answer_connectivity_checks": false
+}

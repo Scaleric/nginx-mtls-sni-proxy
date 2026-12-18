@@ -1,0 +1,17 @@
+# keys and certificates — never commit
+*.key
+*.crt
+*.pem
+*.p12
+*.pfx
+pki/
+
+# build output
+dist/
+client/dist/
+mtls-client-*
+*.exe
+
+# python
+__pycache__/
+*.pyc

@@ -1,0 +1,21 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+      - name: go vet + build
+        working-directory: client
+        run: |
+          go vet ./...
+          make VERSION=ci
+      - name: harness (Go client)
+        run: MTLS_CLIENT_BIN="$PWD/client/dist/mtls-client-linux-amd64" python3 tests/test_harness.py
+      - name: harness (Python client)
+        run: python3 tests/test_harness.py

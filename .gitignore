@@ -6,6 +6,9 @@
 *.pfx
 pki/
 
+# tray client config — contains your cover domain and cert paths
+config.json
+
 # build output
 dist/
 client/dist/

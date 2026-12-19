@@ -105,7 +105,7 @@ Nginx 第二级 (只绑回环) ssl_preread 读内层 ClientHello 的 SNI
    Python 版：`python3 client/python/client.py --server ...`。
    Windows 托盘版：下载 `mtls-client-tray-windows-amd64.exe`，
    同目录放 `config.json`（见 `client/tray/README.md`）双击运行，
-   无黑窗口，图标绿色=已启用、灰色=已停用，单击弹菜单启停/看状态/日志/退出。
+   无黑窗口，图标绿色=已启用、灰色=已停用；点击图标只弹菜单，启停/看状态/日志/退出都在菜单里，不会误关。
 
    注意 curl 不要加 `--noproxy "*"`，那会把 SOCKS 一起绕过。
    `--ca-file` 只在本地自签测试时用，生产用系统根校验掩护站

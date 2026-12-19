@@ -41,7 +41,7 @@ Windows：
 从源码构建（需要 Go ≥1.23，无第三方依赖）：
 
 ```bash
-make            # 交叉编译四平台到 dist/ 并生成 SHA256SUMS
+make            # 交叉编译五平台（含 Windows 托盘版）到 dist/ 并生成 SHA256SUMS
 make VERSION=1.0.1
 make dist/mtls-client-tray-windows-amd64.exe  # 只编托盘版
 ```

@@ -173,6 +173,7 @@ type notifyIconData struct {
 
 type app struct {
 	cfg            *proxy.Config
+	exeDir         string
 	srv            *proxy.Server
 	running        bool
 	hwnd           windows.HWND
@@ -218,7 +219,7 @@ func main() {
 		return
 	}
 
-	a := &app{cfg: cfg, logPath: logPath}
+	a := &app{cfg: cfg, exeDir: exeDir, logPath: logPath}
 	if err := a.startProxy(); err != nil {
 		log.Printf("start failed: %v", err)
 		messageBox("启动 SOCKS5 监听失败："+err.Error()+
@@ -315,6 +316,18 @@ func (a *app) toggle() {
 		a.stopProxy()
 		log.Printf("socks5 listener stopped by user")
 	} else {
+		// Re-read config.json on every enable so edits made while
+		// disabled take effect without restarting the tray app.
+		// On error keep the previous config and stay disabled.
+		cfg, err := loadConfig(a.exeDir)
+		if err != nil {
+			log.Printf("config reload failed: %v", err)
+			messageBox("重新读取 config.json 失败，仍为停用状态：\n\n"+err.Error(), mbOK|mbIconError)
+			a.updateIcon()
+			return
+		}
+		a.cfg = cfg
+		log.Printf("config reloaded: server=%s listen=%s", cfg.Server, cfg.Listen)
 		if err := a.startProxy(); err != nil {
 			log.Printf("restart failed: %v", err)
 			messageBox("启用 SOCKS5 监听失败："+err.Error(), mbOK|mbIconError)
